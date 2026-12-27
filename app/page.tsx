@@ -25,22 +25,80 @@ const projects: Project[] = [
     id: "M-01",
     title: "Gamified Learning Platform",
     tech: ["React.js", "Node.js", "MongoDB", "Supabase", "Tailwind CSS"],
-    image: "/assets/background.png",
-    desc: "",
+    desc: "A gamified web platform designed to improve learning outcomes in rural schools through engagement and accessibility. Features interactive quizzes, reward-based challenges, real-time progress tracking, and personalized learning paths for students.",
+    descHighlights: [
+      "improve learning outcomes in rural schools",
+      "interactive quizzes",
+      "reward-based challenges",
+      "real-time progress tracking",
+      "personalized learning paths",
+    ],
+    carouselImages: [
+      "/Projects/IgniteVidya/Home.jpg",
+      "/Projects/IgniteVidya/Live%20class.jpg",
+      "/Projects/IgniteVidya/Realtime%20quiz.jpg",
+      "/Projects/IgniteVidya/Student%20Pov.png",
+    ],
+    link: "https://ignite-vidya.vercel.app",
+  },
+  {
+    id: "M-04",
+    title: "Modern Portfolio",
+    tech: ["React.js", "Node.js", "MongoDB", "Supabase", "Tailwind CSS"],
+    desc: "The portfolio is a modern, interactive developer portfolio featuring project showcases, technical skills, and achievements. It includes an interactive terminal for easy navigation and exploration. It also features playable games like Flappy Bird, combining professional presentation with a fun, engaging experience.",
+    descHighlights: [
+      "modern, interactive developer portfolio",
+      "project showcases",
+      "technical skills",
+      "achievements",
+      "interactive terminal",
+      "easy navigation and exploration",
+      "playable games like Flappy Bird",
+      "professional presentation",
+      "fun, engaging experience",
+    ],
+    carouselImages: [
+      "/Projects/Modern_Portfolio/Home.png",
+      "/Projects/Modern_Portfolio/Projects.png",
+      "/Projects/Modern_Portfolio/Rating.png",
+    ],
+    link: "https://afzal-basheer.vercel.app",
   },
   {
     id: "M-02",
     title: "QuizVerse",
     tech: ["Next.js", "Tailwind CSS", "Firebase", "Zustand", "TypeScript"],
-    image: "/assets/Project/Project(before).png",
-    desc: "",
+    desc: "A trivia quiz app featuring multiple categories, multiplayer mode, and PWA support. Implemented multiplayer functionality, leaderboard system, and offline support for a seamless user experience.",
+    descHighlights: [
+      "multiple categories",
+      "multiplayer mode",
+      "PWA support",
+      "leaderboard system",
+      "offline support",
+    ],
+    carouselImages: [
+      "/Projects/Quizverse/quizverse1.jpg",
+      "/Projects/Quizverse/quizverse2.jpg",
+    ],
+    link: "https://trivia-quiz-sigma.vercel.app",
   },
   {
     id: "M-03",
     title: "VTU Vault",
     tech: ["Next.js", "TypeScript"],
-    image: "/assets/Project/Project(after).png",
-    desc: "",
+    desc: "A comprehensive academic companion app for VTU students featuring study materials, CGPA calculator, project ideas, AI chat assistant, and smart search across all sections.",
+    descHighlights: [
+      "study materials",
+      "CGPA calculator",
+      "project ideas",
+      "AI chat assistant",
+      "smart search",
+    ],
+    carouselImages: [
+      "/Projects/Vtu%20vault/vtuvault1.jpg",
+      "/Projects/Vtu%20vault/vtuvault2.jpg",
+    ],
+    link: "https://vtu-vault.vercel.app",
   },
 ];
 const preloadAssets = [
@@ -53,6 +111,23 @@ const preloadAssets = [
   "/assets/wake.png",
   "/assets/Project/Project(before).png",
   "/assets/Project/Project(after).png",
+  "/Projects/Main_icon.png",
+  "/Projects/IgniteVidya/Home.jpg",
+  "/Projects/IgniteVidya/Live%20class.jpg",
+  "/Projects/IgniteVidya/Realtime%20quiz.jpg",
+  "/Projects/IgniteVidya/Student%20Pov.png",
+  "/Projects/Quizverse/quizverse1.jpg",
+  "/Projects/Quizverse/quizverse2.jpg",
+  "/Projects/Vtu%20vault/vtuvault1.jpg",
+  "/Projects/Vtu%20vault/vtuvault2.jpg",
+  "/Projects/Modern_Portfolio/Home.png",
+  "/Projects/Modern_Portfolio/Projects.png",
+  "/Projects/Modern_Portfolio/Rating.png",
+  "/Achievements/Codeciruit%20hackathon%20(finalist)/CodeCircuit.jpg",
+  "/Achievements/AI%20Meme%20Gen%20(winner)/Ai%20meme%20generator.jpg",
+  "/Achievements/AI%20Meme%20Gen%20(winner)/ai%20meme%20generator2.jpg",
+  "/Achievements/Workshop/The%20workshop.jpg",
+  "/Achievements/Workshop/workshop%202.jpg",
   "/assets/achievements/ach1.png",
   "/assets/achievements/ach2.png",
   "/assets/terminal/terminal 1.png",
@@ -534,7 +609,7 @@ export default function Home() {
             <div className="title-bar-spacer">
               <h1 className="project-window-title">
                 {section === "projects"
-                  ? "Project Explorer"
+                  ? "Projects"
                   : section === "achievements"
                     ? "Achievements"
                     : section === "terminal"
@@ -563,11 +638,13 @@ export default function Home() {
                 projects={projects}
                 activeProject={activeProject}
                 onSelect={setActiveProject}
+                onBack={() => closeWindow(section)}
               />
             ) : section === "achievements" ? (
               <AchievementBrowser
                 activeAchievement={activeAchievement}
                 onSelect={setActiveAchievement}
+                onBack={() => closeWindow(section)}
               />
             ) : section === "terminal" ? (
               <TerminalBrowser onNavigate={openWindow} />
