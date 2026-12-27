@@ -149,7 +149,7 @@ export function ProjectBrowser({ projects, activeProject, onSelect, onBack }: Pr
             aria-pressed={activeProject === index}
             aria-label={`Show ${item.title} project details`}
           >
-            <img className="project-dashboard-item-icon" src="/Projects/Main_icon.png" alt="" />
+            <img className="project-dashboard-item-icon" src="/Projects/Main_icon.webp" alt="" />
             <span className="project-dashboard-item-copy">
               <span className="project-dashboard-name">{item.title}</span>
             </span>
@@ -164,7 +164,9 @@ export function ProjectBrowser({ projects, activeProject, onSelect, onBack }: Pr
           <img
             src={project.carouselImages[carouselIndex]}
             alt={`${project.title} screenshot ${carouselIndex + 1}`}
+            loading="eager"
             decoding="async"
+            fetchPriority="high"
           />
         </figure>
         <div className="project-dashboard-brief">

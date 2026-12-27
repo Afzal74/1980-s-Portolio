@@ -101,49 +101,6 @@ const projects: Project[] = [
     link: "https://vtu-vault.vercel.app",
   },
 ];
-const preloadAssets = [
-  "/assets/background.png",
-  "/assets/background2.png",
-  "/assets/background3.png",
-  "/assets/background4.png",
-  "/assets/black blue border.png",
-  "/assets/sleep.png",
-  "/assets/wake.png",
-  "/assets/Project/Project(before).png",
-  "/assets/Project/Project(after).png",
-  "/Projects/Main_icon.png",
-  "/Projects/IgniteVidya/Home.jpg",
-  "/Projects/IgniteVidya/Live%20class.jpg",
-  "/Projects/IgniteVidya/Realtime%20quiz.jpg",
-  "/Projects/IgniteVidya/Student%20Pov.png",
-  "/Projects/Quizverse/quizverse1.jpg",
-  "/Projects/Quizverse/quizverse2.jpg",
-  "/Projects/Vtu%20vault/vtuvault1.jpg",
-  "/Projects/Vtu%20vault/vtuvault2.jpg",
-  "/Projects/Modern_Portfolio/Home.png",
-  "/Projects/Modern_Portfolio/Projects.png",
-  "/Projects/Modern_Portfolio/Rating.png",
-  "/Achievements/Codeciruit%20hackathon%20(finalist)/CodeCircuit.jpg",
-  "/Achievements/AI%20Meme%20Gen%20(winner)/Ai%20meme%20generator.jpg",
-  "/Achievements/AI%20Meme%20Gen%20(winner)/ai%20meme%20generator2.jpg",
-  "/Achievements/Workshop/The%20workshop.jpg",
-  "/Achievements/Workshop/workshop%202.jpg",
-  "/assets/achievements/ach1.png",
-  "/assets/achievements/ach2.png",
-  "/assets/terminal/terminal 1.png",
-  "/assets/terminal/terminal 2.png",
-  "/assets/flappy bird/bird1.png",
-  "/assets/flappy bird/bird2.png",
-  "/assets/Bird.gif",
-  "/assets/music/music1.png",
-  "/assets/music/music2.png",
-  "/assets/contact/c1.png",
-  "/assets/contact/c2.png",
-  "/assets/sytem error.png",
-  "/assets/ok button.png",
-  "/assets/cancel button.png",
-];
-
 export default function Home() {
   const windowRefs = useRef(new Map<ActiveSection, HTMLElement>());
   const splashVideoRef = useRef<HTMLVideoElement>(null);
@@ -187,16 +144,6 @@ export default function Home() {
     };
     document.addEventListener("click", handleButtonClick, true);
     return () => document.removeEventListener("click", handleButtonClick, true);
-  }, []);
-
-  useEffect(() => {
-    const images = preloadAssets.map((src) => {
-      const image = new Image();
-      image.decoding = "async";
-      image.src = src;
-      return image;
-    });
-    return () => images.forEach((image) => image.onload = null);
   }, []);
 
   const finishSplash = () => {
@@ -541,7 +488,7 @@ export default function Home() {
             ref={splashVideoRef}
             className="opening-splash-video"
             playsInline
-            preload="auto"
+            preload="metadata"
             onEnded={finishSplash}
             onError={finishSplash}
           >

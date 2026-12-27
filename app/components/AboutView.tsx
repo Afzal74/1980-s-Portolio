@@ -45,7 +45,7 @@ export function AboutView({
           <div className="character-wrap" onMouseEnter={onCharacterEnter} onMouseLeave={onCharacterLeave}>
             {isCharacterHovered ? (
               <svg ref={eyeOverlayRef} className="character wake-diagram" viewBox="175 109 228 228" aria-label="Awake illustrated character">
-                <image href="/assets/wake.png" x="189" y="123" width="200" height="200" preserveAspectRatio="none" />
+                <image href="/assets/wake.webp" x="189" y="123" width="200" height="200" preserveAspectRatio="none" />
                 <g className="d2c-eye-group" data-cx="274" data-cy="224" data-r="14" data-pr="5.6" data-boundary="125">
                   <circle cx="274" cy="224" r="14" fill="#fff" stroke="#fff" strokeWidth="2" />
                   <circle className="d2c-pupil" cx="274" cy="224" r="5.6" fill="#000" />
@@ -59,7 +59,7 @@ export function AboutView({
               <img
                 ref={characterRef}
                 className="character sleep-character"
-                src="/assets/sleep.png"
+                src="/assets/sleep.webp"
                 alt="Sleeping illustrated character"
                 width={350}
                 height={326}

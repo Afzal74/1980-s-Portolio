@@ -12,7 +12,7 @@ body {
 }
 
 body {
-  background: #222222 url("/assets/background.png") center / cover no-repeat
+  background: #222222 url("/assets/background.webp") center / cover no-repeat
     fixed;
   color: #f7f7f7;
   font-family: Arial, Helvetica, sans-serif;
@@ -43,7 +43,7 @@ select {
   justify-content: flex-start;
   overflow: hidden;
   padding: 35px;
-  background: transparent url("/assets/background.png") center / cover no-repeat;
+  background: transparent url("/assets/background.webp") center / cover no-repeat;
 }
 .desktop-robo {
   position: absolute;
@@ -471,30 +471,30 @@ html.robo-help-hover .custom-cursor > polygon {
 }
 
 .project-icon-image {
-  background: url("/assets/Project/Project%28before%29.png") center / contain
+  background: url("/assets/Project/Project%28before%29.webp") center / contain
     no-repeat;
 }
 
 .project-icon:hover .project-icon-image {
-  background-image: url("/assets/Project/Project%28after%29.png");
+  background-image: url("/assets/Project/Project%28after%29.webp");
   animation: folder-open 280ms steps(2, end) infinite alternate;
 }
 
 .achievement-icon-image {
-  background: url("/assets/achievements/ach1.png") center / contain no-repeat;
+  background: url("/assets/achievements/ach1.webp") center / contain no-repeat;
 }
 
 .achievements-icon:hover .achievement-icon-image {
-  background-image: url("/assets/achievements/ach2.png");
+  background-image: url("/assets/achievements/ach2.webp");
   animation: folder-open 280ms steps(2, end) infinite alternate;
 }
 
 .about-icon {
-  background: url("/assets/sleep.png") center / contain no-repeat;
+  background: url("/assets/sleep.webp") center / contain no-repeat;
 }
 
 .desktop-icon:hover .about-icon {
-  background-image: url("/assets/wake.png");
+  background-image: url("/assets/wake.webp");
 }
 
 .terminal-icon-image {
@@ -502,12 +502,12 @@ html.robo-help-hover .custom-cursor > polygon {
   width: 96px;
   height: 96px;
   image-rendering: pixelated;
-  background: url("/assets/terminal/terminal%201.png") center / contain
+  background: url("/assets/terminal/terminal%201.webp") center / contain
     no-repeat;
 }
 
 .terminal-icon:hover .terminal-icon-image {
-  background-image: url("/assets/terminal/terminal%202.png");
+  background-image: url("/assets/terminal/terminal%202.webp");
   animation: folder-open 280ms steps(2, end) infinite alternate;
 }
 
@@ -516,11 +516,11 @@ html.robo-help-hover .custom-cursor > polygon {
   width: 96px;
   height: 96px;
   image-rendering: pixelated;
-  background: url("/assets/flappy%20bird/bird1.png") center / contain no-repeat;
+  background: url("/assets/flappy%20bird/bird1.webp") center / contain no-repeat;
 }
 
 .flappy-icon:hover .flappy-icon-image {
-  background-image: url("/assets/flappy%20bird/bird2.png");
+  background-image: url("/assets/flappy%20bird/bird2.webp");
   animation: folder-open 280ms steps(2, end) infinite alternate;
 }
 
@@ -529,11 +529,11 @@ html.robo-help-hover .custom-cursor > polygon {
   width: 96px;
   height: 96px;
   image-rendering: pixelated;
-  background: url("/assets/music/music1.png") center / contain no-repeat;
+  background: url("/assets/music/music1.webp") center / contain no-repeat;
 }
 
 .music-icon:hover .music-icon-image {
-  background-image: url("/assets/music/music2.png");
+  background-image: url("/assets/music/music2.webp");
   animation: folder-open 280ms steps(2, end) infinite alternate;
 }
 
@@ -2878,18 +2878,18 @@ h1 {
   width: 96px;
   height: 96px;
   image-rendering: pixelated;
-  background: url("/assets/contact/c1.png") center / contain no-repeat;
+  background: url("/assets/contact/c1.webp") center / contain no-repeat;
 }
 
 .contact-icon:hover .contact-icon-image {
-  background-image: url("/assets/contact/c2.png");
+  background-image: url("/assets/contact/c2.webp");
   animation: folder-open 280ms steps(2, end) infinite alternate;
 }
 .rating-icon-image {
   display: block;
   width: 96px;
   height: 96px;
-  background: url("/assets/rating/rate 1 (before).png") center / 88% auto
+  background: url("/assets/rating/rate 1 (before).webp") center / 88% auto
     no-repeat;
 }
 .rating-icon {
@@ -2900,7 +2900,7 @@ h1 {
   transform: translateY(3px);
 }
 .rating-icon:hover .rating-icon-image {
-  background-image: url("/assets/rating/rate 2 (after).png");
+  background-image: url("/assets/rating/rate 2 (after).webp");
   background-size: contain;
   animation: rating-hover 280ms steps(2, end) infinite alternate;
 }

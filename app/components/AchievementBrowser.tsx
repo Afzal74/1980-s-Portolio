@@ -207,7 +207,7 @@ export function AchievementBrowser({ activeAchievement, onSelect, onBack }: Achi
           >
             <img
               className="project-dashboard-item-icon"
-              src="/Projects/Main_icon.png"
+              src="/Projects/Main_icon.webp"
               alt=""
             />
             <span className="project-dashboard-item-copy">
@@ -225,7 +225,9 @@ export function AchievementBrowser({ activeAchievement, onSelect, onBack }: Achi
           <img
             src={achievement.images[carouselIndex]}
             alt={`${achievement.title} image ${carouselIndex + 1}`}
+            loading="eager"
             decoding="async"
+            fetchPriority="high"
           />
         </figure>
         <div className="project-dashboard-brief">
