@@ -2958,18 +2958,37 @@ h1 {
 }
 .rating-window .projects-window-body {
   height: calc(100% - 72px);
+  min-height: 0;
+  margin: 0;
+  padding: 2.2% 2.7% 2.5%;
+  box-sizing: border-box;
   overflow: hidden;
 }
 .rating-browser {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 0;
   width: min(100%, 1120px);
+  height: 100%;
+  min-height: 0;
   margin: 0 auto;
   padding: 24px 30px;
+  box-sizing: border-box;
+  overflow: hidden;
   border: 3px solid #111;
   color: #111;
   background: #ede0ec;
+}
+.rating-cards-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid #111;
+  background: #222;
 }
 .rating-summary {
   display: grid;
@@ -2990,14 +3009,19 @@ h1 {
   text-transform: uppercase;
 }
 .rating-cards {
+  position: absolute;
+  inset: 0;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  align-content: start;
   gap: 12px;
-  overflow: hidden;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 4px;
-  border: 2px solid #111;
-  background: #222;
 }
 .rating-empty {
   grid-column: 1 / -1;
@@ -3076,20 +3100,26 @@ h1 {
   overflow-wrap: anywhere;
 }
 .rating-add-button {
-  align-self: stretch;
-  min-height: 112px;
-  padding: 9px 14px;
-  border: 5px solid #08088b;
-  color: #08088b;
-  background: #ede0ec;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 2px solid #111;
+  color: #fff;
+  background: #fa2460;
   font:
-    700 11px "Courier New",
+    700 10px "Courier New",
     monospace;
   cursor: pointer !important;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.55);
 }
 .rating-add-button span {
-  font-size: 19px;
+  font-size: 16px;
   line-height: 0;
   vertical-align: -2px;
 }
@@ -3101,18 +3131,60 @@ h1 {
   cursor: not-allowed !important;
   opacity: 0.7;
 }
-.rating-form {
+.rating-form-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: grid;
-  gap: 10px;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.48);
 }
-.rating-entry-card {
-  min-height: 112px;
-  padding: 10px;
-  border: 2px solid #111;
+.rating-form-panel {
+  width: min(100%, 390px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 14px;
+  border: 3px solid #111;
   border-top: 5px solid #08088b;
   color: #111;
   background: #ede0ec;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.6);
+}
+.rating-form-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #08088b;
+  font: 700 13px "Courier New", monospace;
+  text-transform: uppercase;
+}
+.rating-form-panel-header h2 {
+  margin: 0;
+  font: inherit;
+}
+.rating-form-close {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 2px outset #eee;
+  color: #111;
+  background: #fa2460;
+  font: 700 21px Arial, sans-serif;
+  line-height: 1;
+  cursor: pointer !important;
+}
+.rating-form-close:hover {
+  color: #fff;
+  background: #08088b;
+}
+.rating-form {
+  display: grid;
+  gap: 10px;
 }
 .rating-form fieldset {
   margin: 0;
@@ -3205,6 +3277,10 @@ h1 {
     margin-left: 10px;
     font-size: 21px;
   }
+  .rating-window .projects-window-body {
+    height: calc(100% - 62px);
+    padding: 12px;
+  }
   .rating-window .controls,
   .rating-window .control {
     height: 55px;
@@ -3222,6 +3298,11 @@ h1 {
   }
   .rating-browser {
     grid-template-columns: 1fr;
+    padding: 10px;
+  }
+  .rating-add-button {
+    right: 12px;
+    bottom: 12px;
   }
   .rating-summary {
     grid-column: auto;

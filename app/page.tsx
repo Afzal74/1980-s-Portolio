@@ -236,49 +236,34 @@ export default function Home() {
     if (!isWindowOpen || !windowElement) return;
     if (isRestoringRef.current) return;
     const context = gsap.context(() => {
+      if (activeSection === "about") {
+        gsap.set(windowElement, { autoAlpha: 1, scale: 1, y: 0 });
+        if (characterRef.current) {
+          gsap.set(characterRef.current, { autoAlpha: 1, x: 0, y: 0 });
+          gsap.to(characterRef.current, {
+            y: -1,
+            scale: 1.01,
+            duration: 2.4,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          });
+        }
+        if (headingRef.current) gsap.set(headingRef.current, { autoAlpha: 1, y: 0 });
+        if (descriptionRef.current) gsap.set(descriptionRef.current, { autoAlpha: 1, y: 0 });
+        gsap.set(".marquee-logo", { autoAlpha: 1, y: 0 });
+        return;
+      }
+
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro.fromTo(
         windowElement,
         { autoAlpha: 0, scale: 0.85, y: 20 },
         { autoAlpha: 1, scale: 1, y: 0, duration: 0.8 },
       );
-      if (
-        activeSection === "about" &&
-        characterRef.current &&
-        headingRef.current &&
-        descriptionRef.current
-      ) {
-        intro
-          .fromTo(
-            characterRef.current,
-            { autoAlpha: 0, x: -18 },
-            { autoAlpha: 1, x: 0, duration: 0.45 },
-            "-=0.3",
-          )
-          .fromTo(
-            [headingRef.current, descriptionRef.current],
-            { autoAlpha: 0, y: 12 },
-            { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.08 },
-            "-=0.2",
-          )
-          .fromTo(
-            ".marquee-logo",
-            { autoAlpha: 0, y: 10 },
-            { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.07 },
-            "-=0.15",
-          );
-        gsap.to(characterRef.current, {
-          y: -1,
-          scale: 1.01,
-          duration: 2.4,
-          ease: "sine.inOut",
-          repeat: -1,
-          yoyo: true,
-        });
-      }
     }, windowElement);
     return () => context.revert();
-  }, [isWindowOpen]);
+  }, [activeSection, isWindowOpen]);
 
   useLayoutEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {

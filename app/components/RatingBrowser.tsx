@@ -150,80 +150,123 @@ export function RatingBrowser() {
 
   return (
     <div className="rating-browser">
-      <section className="rating-cards" aria-label="Submitted ratings">
-        {cards.length === 0 ? (
-          <div className="rating-empty">NO FEEDBACK CARDS YET</div>
-        ) : (
-          cards.map((card) => (
-            <article className="rating-card" key={card.id}>
-              <div className="rating-card-top">
-                <strong>{card.name?.trim() || "ANONYMOUS USER"}</strong>
-                <div className="rating-card-meta">
-                  <time dateTime={card.created_at}>{new Date(card.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time>
-                  {card.user_id === userId && (
-                    <button
-                      className="rating-delete"
-                      type="button"
-                      onClick={() => void deleteRating(card)}
-                      disabled={deletingId !== null}
-                      aria-label="Delete your rating"
-                    >
-                      DELETE
-                    </button>
-                  )}
+      <div className="rating-cards-frame">
+        <section className="rating-cards" aria-label="Submitted ratings">
+          {cards.length === 0 ? (
+            <div className="rating-empty">NO FEEDBACK CARDS YET</div>
+          ) : (
+            cards.map((card) => (
+              <article className="rating-card" key={card.id}>
+                <div className="rating-card-top">
+                  <strong>{card.name?.trim() || "ANONYMOUS USER"}</strong>
+                  <div className="rating-card-meta">
+                    <time dateTime={card.created_at}>{new Date(card.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time>
+                    {card.user_id === userId && (
+                      <button
+                        className="rating-delete"
+                        type="button"
+                        onClick={() => void deleteRating(card)}
+                        disabled={deletingId !== null}
+                        aria-label="Delete your rating"
+                      >
+                        DELETE
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="rating-card-stars" aria-label={`${card.rating ?? 0} out of 5 stars`}>
-                {"★".repeat(Math.max(0, Math.min(5, Number(card.rating) || 0)))}
-                <span>{"★".repeat(5 - Math.max(0, Math.min(5, Number(card.rating) || 0)))}</span>
-              </div>
-              <p>{card.message?.trim() || "No written feedback provided."}              </p>
-            </article>
-          ))
+                <div className="rating-card-stars" aria-label={`${card.rating ?? 0} out of 5 stars`}>
+                  {"★".repeat(Math.max(0, Math.min(5, Number(card.rating) || 0)))}
+                  <span>{"★".repeat(5 - Math.max(0, Math.min(5, Number(card.rating) || 0)))}</span>
+                </div>
+                <p>{card.message?.trim() || "No written feedback provided."}</p>
+              </article>
+            ))
+          )}
+        </section>
+        {!isFormOpen && (
+          <button
+            className="rating-add-button"
+            type="button"
+            onClick={() => setIsFormOpen(true)}
+            disabled={userHasRating}
+            aria-label={userHasRating ? "You have already rated" : "Add a rating"}
+          >
+            <span aria-hidden="true">+</span> {userHasRating ? "RATED" : "ADD"}
+          </button>
         )}
-        {isFormOpen ? (
-          <form className="rating-form rating-entry-card" onSubmit={submitRating}>
-          <fieldset>
-            <legend>Your rating</legend>
-            <div className="rating-stars">
-              {[1, 2, 3, 4, 5].map((value) => (
+        {isFormOpen && (
+          <div
+            className="rating-form-overlay"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setIsFormOpen(false);
+            }}
+          >
+            <section
+              className="rating-form-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="rating-form-title"
+            >
+              <header className="rating-form-panel-header">
+                <h2 id="rating-form-title">Add a rating</h2>
                 <button
+                  className="rating-form-close"
                   type="button"
-                  key={value}
-                  className={value <= selectedRating ? "rating-star active" : "rating-star"}
-                  onClick={() => setSelectedRating(value)}
-                  aria-label={`${value} out of 5`}
-                  aria-pressed={value === selectedRating}
+                  onClick={() => setIsFormOpen(false)}
+                  aria-label="Close rating form"
                 >
-                  ★
+                  ×
                 </button>
-              ))}
-            </div>
-          </fieldset>
-          <label className="rating-feedback">
-            Your name
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={80}
-              placeholder="Your name..."
-            />
-          </label>
-          <label className="rating-feedback">
-            Optional feedback
-            <textarea value={feedback} onChange={(event) => setFeedback(event.target.value)} maxLength={500} placeholder="Leave a short note..." />
-          </label>
-          <button className="rating-submit" type="submit" disabled={!selectedRating || isSubmitting || userHasRating}>
-            {userHasRating ? "RATED" : isSubmitting ? "SENDING..." : "SUBMIT RATING"}
-          </button>
-          {status.message && <p className={`rating-status rating-status--${status.type}`} role={status.type === "error" ? "alert" : "status"}>{status.message}</p>}
-          </form>
-        ) : (
-          <button className="rating-add-button" type="button" onClick={() => setIsFormOpen(true)} disabled={userHasRating}>
-            <span aria-hidden="true">+</span> {userHasRating ? "RATED" : "RATE PORTFOLIO"}
-          </button>
+              </header>
+              <form className="rating-form" onSubmit={submitRating}>
+                <fieldset>
+                  <legend>Your rating</legend>
+                  <div className="rating-stars">
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <button
+                        type="button"
+                        key={value}
+                        className={value <= selectedRating ? "rating-star active" : "rating-star"}
+                        onClick={() => setSelectedRating(value)}
+                        aria-label={`${value} out of 5`}
+                        aria-pressed={value === selectedRating}
+                      >
+                        ★
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="rating-feedback">
+                  Your name
+                  <input
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    maxLength={80}
+                    placeholder="Your name..."
+                  />
+                </label>
+                <label className="rating-feedback">
+                  Optional feedback
+                  <textarea
+                    value={feedback}
+                    onChange={(event) => setFeedback(event.target.value)}
+                    maxLength={500}
+                    placeholder="Leave a short note..."
+                  />
+                </label>
+                <button className="rating-submit" type="submit" disabled={!selectedRating || isSubmitting || userHasRating}>
+                  {userHasRating ? "RATED" : isSubmitting ? "SENDING..." : "SUBMIT RATING"}
+                </button>
+                {status.message && (
+                  <p className={`rating-status rating-status--${status.type}`} role={status.type === "error" ? "alert" : "status"}>
+                    {status.message}
+                  </p>
+                )}
+              </form>
+            </section>
+          </div>
         )}
-      </section>
+      </div>
     </div>
   );
 }
