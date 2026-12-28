@@ -110,6 +110,7 @@ export default function Home() {
   const cursorRef = useRef<SVGSVGElement>(null);
   const eyeOverlayRef = useRef<SVGSVGElement>(null);
   const isRestoringRef = useRef(false);
+  const enteredWindowsRef = useRef(new WeakSet<HTMLElement>());
   const windowDragRef = useRef<{
     section: ActiveSection;
     pointerId: number;
@@ -147,9 +148,16 @@ export default function Home() {
     return () => document.removeEventListener("click", handleButtonClick, true);
   }, []);
 
-  const openWindow = (section: ActiveSection) => {
+  const focusWindow = (section: ActiveSection) => {
     setActiveSection(section);
-    setOpenSections((sections) => sections.includes(section) ? sections : [...sections, section]);
+    setOpenSections((sections) => [
+      ...sections.filter((openSection) => openSection !== section),
+      section,
+    ]);
+  };
+
+  const openWindow = (section: ActiveSection) => {
+    focusWindow(section);
     setRecentSections((sections) => [
       ...sections.filter((recent) => recent !== section),
       section,
@@ -198,7 +206,7 @@ export default function Home() {
     if (isRestoringRef.current) return;
     const context = gsap.context(() => {
       if (activeSection === "about") {
-        gsap.set(windowElement, { autoAlpha: 1, scale: 1, y: 0 });
+        gsap.set(windowElement, { autoAlpha: 1 });
         if (characterRef.current) {
           gsap.set(characterRef.current, { autoAlpha: 1, x: 0, y: 0 });
           gsap.to(characterRef.current, {
@@ -216,9 +224,16 @@ export default function Home() {
         return;
       }
 
+      const windowContents = Array.from(windowElement.children);
+      if (enteredWindowsRef.current.has(windowElement)) {
+        gsap.set(windowContents, { autoAlpha: 1, scale: 1, y: 0 });
+        return;
+      }
+
+      enteredWindowsRef.current.add(windowElement);
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro.fromTo(
-        windowElement,
+        windowContents,
         { autoAlpha: 0, scale: 0.85, y: 20 },
         { autoAlpha: 1, scale: 1, y: 0, duration: 0.8 },
       );
@@ -367,8 +382,7 @@ export default function Home() {
 
   const restoreWindow = (section: ActiveSection) => {
     isRestoringRef.current = true;
-    setActiveSection(section);
-    setOpenSections((sections) => sections.includes(section) ? sections : [...sections, section]);
+    focusWindow(section);
     setIsWindowOpen(true);
     requestAnimationFrame(() => {
       const windowElement = windowRefs.current.get(section);
@@ -529,13 +543,13 @@ export default function Home() {
           style={{ zIndex: 30 + windowIndex }}
           className={`portfolio-window ${section === "about" ? "about-window" : section === "terminal" ? "terminal-window" : section === "flappy" ? "flappy-window" : section === "music" ? "music-window" : section === "contact" ? "contact-window" : section === "rating" ? "rating-window" : "projects-window"}`}
           onPointerDown={() => {
-            setActiveSection(section);
+            focusWindow(section);
           }}
         >
           <header
             className="title-bar project-title-bar"
             onPointerDown={(event) => {
-              setActiveSection(section);
+              focusWindow(section);
               handleWindowPointerDown(event, section);
             }}
             onPointerMove={handleWindowPointerMove}
