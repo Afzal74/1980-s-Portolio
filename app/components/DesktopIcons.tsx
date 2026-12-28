@@ -128,6 +128,12 @@ function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
 }
 
+function getLandscapeIconScale() {
+  if (window.innerHeight <= 300) return 0.4;
+  if (window.innerHeight <= 340) return 0.45;
+  return 0.55;
+}
+
 function resolveOverlap(
   desired: IconPosition,
   section: ActiveSection,
@@ -167,6 +173,7 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
   const selectedRef = useRef<Set<ActiveSection>>(selected);
   const positionsRef = useRef<Record<ActiveSection, IconPosition>>(positions);
   const hasCustomLayoutRef = useRef(false);
+  const suppressedClickRef = useRef<{ section: ActiveSection; expiresAt: number } | null>(null);
 
   useEffect(() => { selectedRef.current = selected; }, [selected]);
   useEffect(() => { positionsRef.current = positions; }, [positions]);
@@ -175,8 +182,13 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
     const updateResponsivePositions = () => {
       if (hasCustomLayoutRef.current) return;
       const isCompact = window.innerWidth <= 900 || window.innerHeight <= 700;
+      const isLandscapePhone = window.matchMedia(
+        "(max-width: 900px) and (max-height: 500px) and (orientation: landscape)",
+      ).matches;
       const desktop = desktopRef.current;
-      const desktopHeight = desktop?.clientHeight || window.innerHeight - 38;
+      const desktopHeight =
+        (desktop?.clientHeight || window.innerHeight - 38) /
+        (isLandscapePhone ? getLandscapeIconScale() : 1);
       const next = fitPositionsToDesktop(getResponsivePositions(isCompact), desktopHeight);
       positionsRef.current = next;
       setPositions(next);
@@ -193,6 +205,7 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
     scale: number;
     deskW: number;
     deskH: number;
+    isLandscapePhone: boolean;
     items: { section: ActiveSection; originX: number; originY: number }[];
     moved: boolean;
   } | null>(null);
@@ -220,7 +233,7 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
 
       const isRotated = typeof window !== "undefined" && window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
       const isLandscapePhone = typeof window !== "undefined" && window.matchMedia("(max-width: 900px) and (max-height: 500px) and (orientation: landscape)").matches;
-      const scale = isRotated ? 0.45 : (isLandscapePhone ? 0.55 : (window.innerWidth <= 700 ? 0.65 : 1));
+      const scale = isRotated ? 0.45 : (isLandscapePhone ? getLandscapeIconScale() : (window.innerWidth <= 700 ? 0.65 : 1));
 
       const deskW = isRotated ? window.innerHeight : (desktop.clientWidth || window.innerWidth) / scale;
       const deskH = isRotated ? (window.innerWidth - 32) : (desktop.clientHeight || (window.innerHeight - 38)) / scale;
@@ -233,6 +246,7 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
         scale,
         deskW,
         deskH,
+        isLandscapePhone,
         items: [...nextSelected].map(sec => ({
           section: sec,
           originX: snap[sec].x,
@@ -287,6 +301,12 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
       if (!ds) return;
       const wasMoved = ds.moved;
       dragState.current = null;
+      if (wasMoved) {
+        suppressedClickRef.current = {
+          section,
+          expiresAt: performance.now() + 700,
+        };
+      }
 
       if (!wasMoved) {
         // Tapped without dragging: On mobile / touch, open the window directly!
@@ -309,11 +329,13 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
       const desktop = desktopRef.current;
       if (!desktop) return;
       const { width: dw, height: dh } = desktop.getBoundingClientRect();
+      const desktopW = ds.isLandscapePhone ? ds.deskW : dw;
+      const desktopH = ds.isLandscapePhone ? ds.deskH : dh;
       const secs = ds.items.map(i => i.section);
       setPositions(prev => {
         let next = { ...prev };
         for (const sec of secs) {
-          next = { ...next, [sec]: resolveOverlap(next[sec], sec, next, dw, dh) };
+          next = { ...next, [sec]: resolveOverlap(next[sec], sec, next, desktopW, desktopH) };
         }
         return next;
       });
@@ -418,6 +440,14 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
             onClick={() => {
               // Click fallback for touch devices
               if (typeof window !== "undefined" && (window.innerWidth <= 900 || window.innerHeight <= 500)) {
+                const suppressedClick = suppressedClickRef.current;
+                if (
+                  suppressedClick?.section === section &&
+                  performance.now() < suppressedClick.expiresAt
+                ) {
+                  suppressedClickRef.current = null;
+                  return;
+                }
                 onOpen(section);
               }
             }}
