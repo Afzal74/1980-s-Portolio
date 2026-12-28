@@ -470,17 +470,30 @@ export default function Home() {
     // In rotated 90deg portrait mode, desktop +X is screen +Y, desktop +Y is screen -X
     const deltaX = drag.isRotated ? rawDy : rawDx;
     const deltaY = drag.isRotated ? -rawDx : rawDy;
-    const desktopBounds = document.querySelector<HTMLElement>(".desktop")?.getBoundingClientRect();
-    if (!desktopBounds) return;
-    const windowBounds = windowElement.getBoundingClientRect();
-    const currentX = Number(gsap.getProperty(windowElement, "x"));
-    const currentY = Number(gsap.getProperty(windowElement, "y"));
+    const desktop = document.querySelector<HTMLElement>(".desktop");
+    if (!desktop) return;
     const nextX = drag.startX + deltaX;
     const nextY = drag.startY + deltaY;
-    const minX = desktopBounds.left - windowBounds.left + currentX;
-    const maxX = desktopBounds.right - windowBounds.right + currentX;
-    const minY = desktopBounds.top - windowBounds.top + currentY;
-    const maxY = desktopBounds.bottom - windowBounds.bottom + currentY;
+    let minX: number;
+    let maxX: number;
+    let minY: number;
+    let maxY: number;
+
+    if (drag.isRotated) {
+      minX = -windowElement.offsetLeft;
+      maxX = desktop.clientWidth - windowElement.offsetLeft - windowElement.offsetWidth;
+      minY = -windowElement.offsetTop;
+      maxY = desktop.clientHeight - windowElement.offsetTop - windowElement.offsetHeight;
+    } else {
+      const desktopBounds = desktop.getBoundingClientRect();
+      const windowBounds = windowElement.getBoundingClientRect();
+      const currentX = Number(gsap.getProperty(windowElement, "x"));
+      const currentY = Number(gsap.getProperty(windowElement, "y"));
+      minX = desktopBounds.left - windowBounds.left + currentX;
+      maxX = desktopBounds.right - windowBounds.right + currentX;
+      minY = desktopBounds.top - windowBounds.top + currentY;
+      maxY = desktopBounds.bottom - windowBounds.bottom + currentY;
+    }
 
     gsap.set(windowElement, {
       x: Math.max(minX, Math.min(maxX, nextX)),

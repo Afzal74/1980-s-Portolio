@@ -182,13 +182,22 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
     const updateResponsivePositions = () => {
       if (hasCustomLayoutRef.current) return;
       const isCompact = window.innerWidth <= 900 || window.innerHeight <= 700;
+      const isRotated = window.matchMedia(
+        "(max-width: 700px) and (orientation: portrait)",
+      ).matches;
       const isLandscapePhone = window.matchMedia(
         "(max-width: 900px) and (max-height: 500px) and (orientation: landscape)",
       ).matches;
       const desktop = desktopRef.current;
+      const scale = isRotated
+        ? 0.45
+        : isLandscapePhone
+          ? getLandscapeIconScale()
+          : window.innerWidth <= 700
+            ? 0.65
+            : 1;
       const desktopHeight =
-        (desktop?.clientHeight || window.innerHeight - 38) /
-        (isLandscapePhone ? getLandscapeIconScale() : 1);
+        (desktop?.clientHeight || window.innerHeight - 38) / scale;
       const next = fitPositionsToDesktop(getResponsivePositions(isCompact), desktopHeight);
       positionsRef.current = next;
       setPositions(next);
@@ -205,7 +214,6 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
     scale: number;
     deskW: number;
     deskH: number;
-    isLandscapePhone: boolean;
     items: { section: ActiveSection; originX: number; originY: number }[];
     moved: boolean;
   } | null>(null);
@@ -231,12 +239,24 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
       selectedRef.current = nextSelected;
       setSelected(new Set(nextSelected));
 
-      const isRotated = typeof window !== "undefined" && window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
-      const isLandscapePhone = typeof window !== "undefined" && window.matchMedia("(max-width: 900px) and (max-height: 500px) and (orientation: landscape)").matches;
-      const scale = isRotated ? 0.45 : (isLandscapePhone ? getLandscapeIconScale() : (window.innerWidth <= 700 ? 0.65 : 1));
+      const isRotated =
+        typeof window !== "undefined" &&
+        window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+      const isLandscapePhone =
+        typeof window !== "undefined" &&
+        window.matchMedia(
+          "(max-width: 900px) and (max-height: 500px) and (orientation: landscape)",
+        ).matches;
+      const scale = isRotated
+        ? 0.45
+        : isLandscapePhone
+          ? getLandscapeIconScale()
+          : window.innerWidth <= 700
+            ? 0.65
+            : 1;
 
-      const deskW = isRotated ? window.innerHeight : (desktop.clientWidth || window.innerWidth) / scale;
-      const deskH = isRotated ? (window.innerWidth - 32) : (desktop.clientHeight || (window.innerHeight - 38)) / scale;
+      const deskW = (desktop.clientWidth || window.innerWidth) / scale;
+      const deskH = (desktop.clientHeight || (window.innerHeight - 38)) / scale;
 
       const snap = positionsRef.current;
       dragState.current = {
@@ -246,7 +266,6 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
         scale,
         deskW,
         deskH,
-        isLandscapePhone,
         items: [...nextSelected].map(sec => ({
           section: sec,
           originX: snap[sec].x,
@@ -271,16 +290,8 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
       ds.moved = true;
       hasCustomLayoutRef.current = true;
 
-      // Coordinate transform for rotated portrait mobile mode
-      let deltaX = rawDx;
-      let deltaY = rawDy;
-      if (ds.isRotated) {
-        deltaX = rawDy;
-        deltaY = -rawDx;
-      }
-
-      deltaX = deltaX / ds.scale;
-      deltaY = deltaY / ds.scale;
+      const deltaX = (ds.isRotated ? rawDy : rawDx) / ds.scale;
+      const deltaY = (ds.isRotated ? -rawDx : rawDy) / ds.scale;
 
       setPositions(prev => {
         const next = { ...prev };
@@ -328,9 +339,8 @@ function DesktopIconGrid({ onOpen }: { onOpen: (s: ActiveSection) => void }) {
       // If dragged, resolve overlaps cleanly
       const desktop = desktopRef.current;
       if (!desktop) return;
-      const { width: dw, height: dh } = desktop.getBoundingClientRect();
-      const desktopW = ds.isLandscapePhone ? ds.deskW : dw;
-      const desktopH = ds.isLandscapePhone ? ds.deskH : dh;
+      const desktopW = ds.deskW;
+      const desktopH = ds.deskH;
       const secs = ds.items.map(i => i.section);
       setPositions(prev => {
         let next = { ...prev };
