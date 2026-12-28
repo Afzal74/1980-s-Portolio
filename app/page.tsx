@@ -134,6 +134,7 @@ export default function Home() {
   const [hasSplashPermission, setHasSplashPermission] = useState(false);
   const [isSplashExiting, setIsSplashExiting] = useState(false);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+  const hasFinishedSplashRef = useRef(false);
 
   useEffect(() => {
     const handleButtonClick = (event: MouseEvent) => {
@@ -146,7 +147,20 @@ export default function Home() {
     return () => document.removeEventListener("click", handleButtonClick, true);
   }, []);
 
+  const openWindow = (section: ActiveSection) => {
+    setActiveSection(section);
+    setOpenSections((sections) => sections.includes(section) ? sections : [...sections, section]);
+    setRecentSections((sections) => [
+      ...sections.filter((recent) => recent !== section),
+      section,
+    ]);
+    setIsWindowOpen(true);
+  };
+
   const finishSplash = () => {
+    if (hasFinishedSplashRef.current) return;
+    hasFinishedSplashRef.current = true;
+    openWindow("about");
     setIsSplashExiting(true);
     window.setTimeout(() => setIsSplashVisible(false), 700);
   };
@@ -279,16 +293,6 @@ export default function Home() {
       window.removeEventListener("mouseup", releaseCursor);
     };
   }, []);
-
-  const openWindow = (section: ActiveSection) => {
-    setActiveSection(section);
-    setOpenSections((sections) => sections.includes(section) ? sections : [...sections, section]);
-    setRecentSections((sections) => [
-      ...sections.filter((recent) => recent !== section),
-      section,
-    ]);
-    setIsWindowOpen(true);
-  };
 
   const minimizeWindow = (section = activeSection) => {
     setRecentSections((sections) => [
